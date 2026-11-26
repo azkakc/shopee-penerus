@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Meneruskan ke Kendali Dua Toko</title>
+<style>
+  :root{color-scheme:light dark;--bg:#f3f5f4;--fg:#16211e;--muted:#5b6a66;--accent:#0f6e5c;--box:#fff;--line:#d5ddda}
+  @media (prefers-color-scheme:dark){:root{--bg:#101615;--fg:#e6eeeb;--muted:#93a39e;--accent:#3fbf9f;--box:#18201e;--line:#2c3a36}}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+  main{max-width:520px;background:var(--box);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:12px}
+  h1{font-size:1.15rem;margin:0}
+  p{margin:0;color:var(--muted)}
+  a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:9px 14px;border-radius:8px;justify-self:start}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Meneruskan izin Shopee ke dashboard…</h1>
+  <p id="msg">Halaman ini hanya meneruskan kode izin dari Shopee ke Kendali Dua Toko yang berjalan di komputer Anda. Tidak ada data yang disimpan di sini.</p>
+  <a class="btn" id="go" hidden>Lanjutkan ke dashboard</a>
+</main>
+<script>
+(function () {
+  // Dashboard address on this computer. Change it if PORT in .env is not 8787.
+  var DASHBOARD = "http://127.0.0.1:8787";
+  var q = new URLSearchParams(location.search);
+  var slot = q.get("slot"), code = q.get("code"), shop = q.get("shop_id");
+  if ((slot === "a" || slot === "b") && code && /^\d+$/.test(shop || "")) {
+    var target = DASHBOARD + "/callback?" + new URLSearchParams({ slot: slot, code: code, shop_id: shop }).toString();
+    var go = document.getElementById("go");
+    go.href = target; go.hidden = false;
+    history.replaceState(null, "", location.pathname); // keep the code out of history
+    location.replace(target);
+  } else {
+    document.getElementById("title").textContent = "Tidak ada kode izin di alamat ini";
+    document.getElementById("msg").textContent = "Buka dashboard Kendali Dua Toko lalu tekan Sambungkan ke Shopee untuk memulai.";
+  }
+})();
+</script>
+</body>
+</html>
